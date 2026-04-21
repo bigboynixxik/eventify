@@ -1,0 +1,110 @@
+services:
+  auth_postgres:
+    image: postgres:16-alpine
+    container_name: auth_db
+    env_file:
+      - ./auth-service/.env
+    volumes:
+      - auth_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d auth_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build:
+      context: ./auth-service
+    container_name: auth-service
+    env_file:
+      - ./auth-service/.env
+    depends_on:
+      auth_postgres:
+        condition: service_healthy
+
+  event_postgres:
+    image: postgres:17.0-alpine
+    container_name: event_db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=event_db
+    volumes:
+      - event_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d event_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  event-service:
+    build:
+      context: ./event-service
+    container_name: event-service
+    env_file:
+      - ./event-service/internal/config/.env
+    environment:
+      - GRPC_PORT=50051
+      - PG_DSN=postgres://postgres:postgres@event_db:5432/event_db?sslmode=disable
+      - KAFKA_BROKERS=kafka:9092
+      - KAFKA_TOPIC=event.notifications
+    depends_on:
+      event_postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka
+    environment:
+      - KAFKA_NODE_ID=1
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_PROCESS_ROLES=controller,broker
+      - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+      - CLUSTER_ID=4L6g3nShT-eMCtK--X86sw
+
+  notification-service:
+    build:
+      context: ./notification-service
+    container_name: notification-service
+    env_file:
+      - ./notification-service/.env
+    depends_on:
+      kafka:
+        condition: service_started
+      auth-service:
+        condition: service_started
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: api-gateway
+    env_file:
+      - ./api-gateway/.env
+    depends_on:
+      - auth-service
+      - event-service
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx_gateway
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-gateway
+
+  redis:
+    image: redis:7-alpine
+    container_name: eventify_redis
+
+volumes:
+  auth_pg_data:
+  event_pg_data:
