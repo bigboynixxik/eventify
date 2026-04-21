@@ -1,0 +1,1017 @@
+definitions:
+  api-gateway_pkg_api_auth_v1.GetUsersInfoResponse:
+    properties:
+      users:
+        additionalProperties:
+          $ref: '#/definitions/api-gateway_pkg_api_auth_v1.UserInfo'
+        description: Возвращаем map, где ключ - user_id.
+        type: object
+    type: object
+  api-gateway_pkg_api_auth_v1.LoginResponse:
+    properties:
+      access_token:
+        description: JWT-токен
+        type: string
+    type: object
+  api-gateway_pkg_api_auth_v1.RegisterResponse:
+    properties:
+      access_token:
+        description: JWT-токен
+        type: string
+    type: object
+  api-gateway_pkg_api_auth_v1.UserInfo:
+    properties:
+      id:
+        type: string
+      login:
+        type: string
+      name:
+        type: string
+    type: object
+  api-gateway_pkg_api_v1.AddChecklistItemResponse:
+    properties:
+      item_id:
+        type: string
+    type: object
+  api-gateway_pkg_api_v1.CancelEventResponse:
+    properties:
+      success:
+        description: Успешно/ не успешно
+        type: boolean
+    type: object
+  api-gateway_pkg_api_v1.ChecklistItemInfo:
+    properties:
+      buyer_id:
+        description: 'Опционально: id ответственного'
+        type: string
+      id:
+        type: string
+      is_purchased:
+        description: 'Опционально: статус: куплено/нет'
+        type: boolean
+      quantity:
+        description: Количество товара
+        type: integer
+      title:
+        description: Название товара
+        type: string
+      unit:
+        description: Единица измерения
+        type: string
+    type: object
+  api-gateway_pkg_api_v1.CreateEventResponse:
+    properties:
+      id:
+        type: string
+    type: object
+  api-gateway_pkg_api_v1.CreateInviteLinkResponse:
+    properties:
+      event_code:
+        type: string
+    type: object
+  api-gateway_pkg_api_v1.EventInfo:
+    properties:
+      description:
+        description: Описание мероприятия
+        type: string
+      duration:
+        description: Длительность мероприятия
+        type: integer
+      id:
+        type: string
+      is_private:
+        description: Приватность
+        type: boolean
+      starts_at:
+        allOf:
+        - $ref: '#/definitions/timestamppb.Timestamp'
+        description: Дата-время начала мероприятия
+      status:
+        description: Статус мероприятия (draft / active / cancelled / completed)
+        type: string
+      title:
+        description: Название мероприятия
+        type: string
+    type: object
+  api-gateway_pkg_api_v1.GetEventChecklistResponse:
+    properties:
+      checklist:
+        description: Список предметов в чеклисте
+        items:
+          $ref: '#/definitions/api-gateway_pkg_api_v1.ChecklistItemInfo'
+        type: array
+    type: object
+  api-gateway_pkg_api_v1.GetEventResponse:
+    properties:
+      event:
+        allOf:
+        - $ref: '#/definitions/api-gateway_pkg_api_v1.EventInfo'
+        description: Само мероприятие
+    type: object
+  api-gateway_pkg_api_v1.JoinEventResponse:
+    properties:
+      event_id:
+        type: string
+      success:
+        description: Успешно/не успешно
+        type: boolean
+    type: object
+  api-gateway_pkg_api_v1.LeaveEventResponse:
+    properties:
+      success:
+        description: Успешно/ не успешно
+        type: boolean
+    type: object
+  api-gateway_pkg_api_v1.ListEventsResponse:
+    properties:
+      events:
+        description: Список всех мероприятий
+        items:
+          $ref: '#/definitions/api-gateway_pkg_api_v1.EventInfo'
+        type: array
+    type: object
+  api-gateway_pkg_api_v1.ListUserEventsResponse:
+    properties:
+      events:
+        description: Список ивентов
+        items:
+          $ref: '#/definitions/api-gateway_pkg_api_v1.EventInfo'
+        type: array
+    type: object
+  api-gateway_pkg_api_v1.MarkItemPurchasedResponse:
+    properties:
+      success:
+        description: успешно / не успешно
+        type: boolean
+    type: object
+  api-gateway_pkg_api_v1.RemoveChecklistItemResponse:
+    properties:
+      success:
+        type: boolean
+    type: object
+  api-gateway_pkg_api_v1.RemoveParticipantResponse:
+    properties:
+      success:
+        description: Успешно/ не успешно
+        type: boolean
+    type: object
+  api-gateway_pkg_api_v1.UpdateEventResponse:
+    properties:
+      event:
+        $ref: '#/definitions/api-gateway_pkg_api_v1.EventInfo'
+    type: object
+  api-gateway_pkg_response.ErrorResponse:
+    properties:
+      error:
+        properties:
+          code:
+            type: string
+          message:
+            type: string
+        type: object
+    type: object
+  internal_transport_handlers_authorization.GetTelegramResponse:
+    properties:
+      link:
+        type: string
+    type: object
+  internal_transport_handlers_authorization.GetUsersInfoDTO:
+    properties:
+      user_ids:
+        items:
+          type: string
+        type: array
+    type: object
+  internal_transport_handlers_authorization.LoginDTO:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  internal_transport_handlers_authorization.RegisterDTO:
+    properties:
+      email:
+        type: string
+      login:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+    type: object
+  internal_transport_handlers_checklist.AddChecklistDTO:
+    properties:
+      quantity:
+        type: integer
+      title:
+        type: string
+      unit:
+        type: string
+    type: object
+  internal_transport_handlers_checklist.MarkItemDTO:
+    properties:
+      buyer_id:
+        type: string
+      is_purchased:
+        type: boolean
+    type: object
+  internal_transport_handlers_event.CreateEventDTO:
+    properties:
+      description:
+        type: string
+      duration_minutes:
+        type: integer
+      is_private:
+        type: boolean
+      location_coords:
+        type: string
+      location_name:
+        type: string
+      max_participants:
+        type: integer
+      starts_at:
+        type: string
+      title:
+        type: string
+    type: object
+  internal_transport_handlers_event.UpdateEventDTO:
+    properties:
+      description:
+        type: string
+      location_coords:
+        type: string
+      location_name:
+        type: string
+      starts_at:
+        type: string
+      title:
+        type: string
+    type: object
+  internal_transport_handlers_interaction.CreateLinkInviteDTO:
+    properties:
+      expires_at:
+        type: string
+      invite_type:
+        type: string
+    type: object
+  internal_transport_handlers_interaction.JoinEventDTO:
+    properties:
+      event_code:
+        type: string
+    type: object
+  internal_transport_handlers_participants.ParticipantResponseDTO:
+    properties:
+      login:
+        type: string
+      name:
+        type: string
+      role:
+        type: string
+      status:
+        type: string
+      user_id:
+        type: string
+    type: object
+  timestamppb.Timestamp:
+    properties:
+      nanos:
+        description: |-
+          Non-negative fractions of a second at nanosecond resolution. This field is
+          the nanosecond portion of the duration, not an alternative to seconds.
+          Negative second values with fractions must still have non-negative nanos
+          values that count forward in time. Must be between 0 and 999,999,999
+          inclusive.
+        type: integer
+      seconds:
+        description: |-
+          Represents seconds of UTC time since Unix epoch 1970-01-01T00:00:00Z. Must
+          be between -315576000000 and 315576000000 inclusive (which corresponds to
+          0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z).
+        type: integer
+    type: object
+info:
+  contact: {}
+  title: Eventify API Gateway
+paths:
+  /events:
+    get:
+      description: Получение списка ивентов. Поддерживает фильтрацию.
+      parameters:
+      - description: Поиск по названию
+        in: query
+        name: title
+        type: string
+      - description: Поиск по описанию
+        in: query
+        name: description
+        type: string
+      - description: Фильтр по дате (после), формат RFC3339
+        in: query
+        name: start_after
+        type: string
+      - description: Фильтр по дате (до), формат RFC3339
+        in: query
+        name: starts_before
+        type: string
+      - description: Фильтр по локации
+        in: query
+        name: location_name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает список ивентов
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.ListEventsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      summary: Получить список ивентов
+      tags:
+      - events
+    post:
+      consumes:
+      - application/json
+      description: Создает ивент. Обязательно передавать Bearer токен в заголовке
+        Authorization.
+      parameters:
+      - description: Данные мероприятия
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_transport_handlers_event.CreateEventDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает ID созданного ивента
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.CreateEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать новое мероприятие
+      tags:
+      - events
+  /events/{event_id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'Возвращает список: обновлённые данные об ивенте'
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.CancelEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отменить ивент
+      tags:
+      - events
+    get:
+      consumes:
+      - application/json
+      description: отправляется id ивента, возвращается информация о нём
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'Возвращает список: информация об ивенте'
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.GetEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      summary: получить информацию об ивенте
+      tags:
+      - events
+    patch:
+      consumes:
+      - application/json
+      description: Частичное обновление данных (PATCH). Обязательно Bearer токен.
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      - description: Новые данные
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_transport_handlers_event.UpdateEventDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.UpdateEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Обновить мероприятие
+      tags:
+      - events
+  /events/{event_id}/checklist:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает список предметов в чеклисте
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.GetEventChecklistResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить чеклист мероприятия
+      tags:
+      - checklist
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      - description: Данные предмета
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_transport_handlers_checklist.AddChecklistDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает id созданного товара в чеклисте
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.AddChecklistItemResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Добавить предмет в чеклист ивента
+      tags:
+      - checklist
+  /events/{event_id}/checklist/{item_id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      - description: ID предмета
+        in: path
+        name: item_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает id созданного товара в чеклисте
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.RemoveChecklistItemResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить предмет из чеклиста
+      tags:
+      - checklist
+  /events/{event_id}/checklist/{item_id}/purchase:
+    patch:
+      consumes:
+      - application/json
+      description: Также можно добавить id ответственного за покупку (buyer_id), а
+        также передать стату куплено/не куплно
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      - description: ID предмета
+        in: path
+        name: item_id
+        required: true
+        type: string
+      - description: Данные покупки
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_transport_handlers_checklist.MarkItemDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает статус success
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.MarkItemPurchasedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Пометить предмет как купленный в чеклисте
+      tags:
+      - checklist
+  /events/{event_id}/invites:
+    post:
+      consumes:
+      - application/json
+      description: Тип приглашения (single/multi/unlimited)
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      - description: Настройки инвайта
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_transport_handlers_interaction.CreateLinkInviteDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает event_code
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.CreateInviteLinkResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать ссылку приглашение
+      tags:
+      - interaction
+  /events/{event_id}/leave:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает статус (Успешно/не успешно)
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.LeaveEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Покинуть ивент
+      tags:
+      - interaction
+  /events/{event_id}/participants:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает список участников с именами
+          schema:
+            items:
+              $ref: '#/definitions/internal_transport_handlers_participants.ParticipantResponseDTO'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      summary: Получить список участников ивента
+      tags:
+      - participants
+  /events/{event_id}/participants/{participant_id}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID мероприятия
+        in: path
+        name: event_id
+        required: true
+        type: string
+      - description: ID участника
+        in: path
+        name: participant_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает статус succes
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.RemoveParticipantResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: удалить участника из мероприятия
+      tags:
+      - participants
+  /events/join:
+    post:
+      consumes:
+      - application/json
+      description: в теле запроса отправляется eventCode
+      parameters:
+      - description: Код мероприятия
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_transport_handlers_interaction.JoinEventDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает id ивента и статус успешно/безуспешно
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.JoinEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Присоединиться к ивенту
+      tags:
+      - interaction
+  /events/my:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Возвращает список мероприятий пользователя
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_v1.ListUserEventsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список мероприятий пользователя
+      tags:
+      - events
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Принимает email и пароль, возвращает JWT токен
+      parameters:
+      - description: Данные для входа
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_transport_handlers_authorization.LoginDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: вернёт access_token
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_auth_v1.LoginResponse'
+        "400":
+          description: Неверный формат запроса
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "401":
+          description: Неверный логин или пароль
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      summary: Авторизация пользователя
+      tags:
+      - auth
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Создает нового пользователя и возвращает JWT токен
+      parameters:
+      - description: Данные для регистрации
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_transport_handlers_authorization.RegisterDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: вернет access_token
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_auth_v1.RegisterResponse'
+        "400":
+          description: Неверный формат запроса
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "409":
+          description: Пользователь с таким email или логином уже существует
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      summary: Регистрация пользователя
+      tags:
+      - auth
+  /users/{login}:
+    get:
+      description: Ищет пользователя по уникальному логину (никнейму) и возвращает
+        его публичные данные
+      parameters:
+      - description: Логин пользователя (без @)
+        in: path
+        name: login
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Публичные данные пользователя
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_auth_v1.UserInfo'
+        "400":
+          description: Логин не передан
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "404":
+          description: Пользователь не найден
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      summary: Получение публичного профиля пользователя
+      tags:
+      - users
+  /users/info:
+    post:
+      consumes:
+      - application/json
+      description: Возвращает мапу с данными пользователей по переданному массиву
+        ID
+      parameters:
+      - description: Массив UUID пользователей
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_transport_handlers_authorization.GetUsersInfoDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Map пользователей (ключ - ID)
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_api_auth_v1.GetUsersInfoResponse'
+        "400":
+          description: Неверный формат запроса
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "404":
+          description: Пользователи не найдены
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      summary: Получение информации о группе пользователей
+      tags:
+      - users
+  /users/telegram_link:
+    post:
+      description: Генерирует уникальную ссылку с токеном для привязки аккаунта Telegram
+        к профилю пользователя. Ссылка одноразовая.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Ссылка на бота
+          schema:
+            $ref: '#/definitions/internal_transport_handlers_authorization.GetTelegramResponse'
+        "401":
+          description: Пользователь не авторизован
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/api-gateway_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить ссылку на Telegram-бота
+      tags:
+      - auth
+securityDefinitions:
+  BearerAuth:
+    description: API для сервиса мероприятий Eventify
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
