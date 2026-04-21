@@ -9,3 +9,5 @@
 
 .idea/
 *.env
+vendor/
+.env
