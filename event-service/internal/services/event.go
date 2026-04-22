@@ -4,9 +4,14 @@ import (
 	"context"
 	"eventify-events/internal/models"
 	"eventify-events/internal/repository"
+	"eventify-events/internal/transport/kafka"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
+
+	"crypto/md5"
+	"encoding/hex"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -14,6 +19,9 @@ import (
 
 type EventService struct {
 	repo repository.EventRepository
+	producer kafka.NotificationProducer
+	logger *slog.Logger
+
 }
 
 type EventInputParams struct {
@@ -36,8 +44,8 @@ type ListEventsFilter struct {
 }
 
 
-func NewEventService(repo repository.EventRepository) *EventService {
-	return &EventService{repo: repo}
+func NewEventService(repo repository.EventRepository, kafkaProducer kafka.NotificationProducer, logger *slog.Logger) *EventService {
+	return &EventService{repo: repo, producer: kafkaProducer, logger: logger}
 }
 
 
@@ -95,9 +103,24 @@ func (s *EventService) ListUserEvents(ctx context.Context, userId uuid.UUID) ([]
 
 func (s *EventService) JoinEvent(ctx context.Context, userId uuid.UUID, code string) (bool, error) {
 	event, err := s.repo.GetEventByCode(ctx, code)
-	if err != nil {
-		return false, fmt.Errorf("Service.GetEventByCode : %w", err)
-	}
+    if err != nil {
+        // Не нашли по event_code — пробуем как invite token
+        invite, invErr := s.repo.GetInviteByToken(ctx, code)
+        if invErr != nil {
+            return false, fmt.Errorf("Service.JoinEvent: event or invite not found")
+        }
+        event, err = s.repo.GetEvent(ctx, invite.EventID)
+        if err != nil {
+            return false, fmt.Errorf("Service.JoinEvent: %w", err)
+        }
+        if invite.ExpiresAt != nil && invite.ExpiresAt.Before(time.Now()) {
+            return false, fmt.Errorf("invite expired")
+        }
+        _, err = s.repo.UseInvite(ctx, invite.ID)
+        if err != nil {
+            return false, fmt.Errorf("Service.UseInvite: %w", err)
+        }
+    }
 	participants, err := s.repo.GetEventParticipants(ctx, event.ID)
 	if err != nil {
 		return false, fmt.Errorf("Service.GetEventParticipants : %w", err)
@@ -112,28 +135,26 @@ func (s *EventService) JoinEvent(ctx context.Context, userId uuid.UUID, code str
 	if checkEventStatus(event.Status) != nil {
 		return false, fmt.Errorf("event with code %s is %s", code, event.Status)
 	}
-	if event.IsPrivate {
-		invite, err := s.repo.GetInviteByToken(ctx, code)
-		if err != nil {
-			return false, fmt.Errorf("Service.GetInviteByToken : %w", err)
-		}
-		if invite.ExpiresAt != nil && invite.ExpiresAt.Before(time.Now()) {
-			return false, fmt.Errorf("invite with code %s is expired", code)
-		}
-		_, err = s.repo.UseInvite(ctx, invite.ID)
-		if err != nil {
-			return false, fmt.Errorf("Service.UseInvite : %w", err)
-		}
-	}
+	
 
 	_, joined, err := s.repo.JoinEvent(ctx, userId, event.ID, false)
 	if err != nil {
 		return false, fmt.Errorf("Service.JoinEvent : %w", err)
 	}
+	err = s.producer.SendNotification(ctx, userId.String(), event.ID.String(), event.Title, "Вы присоединились к ивенту", "join")
+	if err != nil {
+		s.logger.Error("Не удалось отправить уведомление", "error", err)
+	}
+	err = s.producer.SendNotification(ctx, event.CreatorID.String(), event.ID.String(), event.Title, "Пользователь присоединился к ивенту", "join")
+	if err != nil {
+		s.logger.Error("Не удалось отправить уведомление", "error", err)
+	}
 	return joined, nil
 }
 
 func (s *EventService) CreateEvent(ctx context.Context, callerId uuid.UUID, eventParams EventInputParams) (models.Events, error) {
+	hash := md5.Sum([]byte(uuid.New().String()))
+	eventCode := hex.EncodeToString(hash[:])[:10]
 	event := models.Events{
 		ID: uuid.New(),
 		CreatorID: callerId,
@@ -146,6 +167,7 @@ func (s *EventService) CreateEvent(ctx context.Context, callerId uuid.UUID, even
 		LocationCoords: eventParams.LocationCoords,
 		MaxParticipants: eventParams.MaxParticipants,
 		Status: models.StatusDraft,
+		EventCode: eventCode,
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 	}
@@ -158,6 +180,10 @@ func (s *EventService) CreateEvent(ctx context.Context, callerId uuid.UUID, even
 	if err != nil {
 		return models.Events{}, fmt.Errorf("Service.JoinEvent : %w", err)
 	}
+	err = s.producer.SendNotification(ctx, callerId.String(), event.ID.String(), event.Title, "Вы создали ивент", "create")
+	if err != nil {
+		s.logger.Error("Не удалось отправить уведомление", "error", err)
+	}
 	return event, nil
 	
 }
@@ -167,6 +193,10 @@ func (s *EventService) RemoveParticipant(ctx context.Context, callerId uuid.UUID
 		return false, fmt.Errorf("Service.RemoveParticipant : %w", err)
 	}
 
+	event, err := s.repo.GetEvent(ctx, eventId)
+	if err != nil {
+		return false, fmt.Errorf("Service.RemoveParticipant : %w", err)
+	}
 
 	participant, err := s.repo.GetParticipant(ctx, participantId, eventId)
 	if err != nil {
@@ -180,6 +210,16 @@ func (s *EventService) RemoveParticipant(ctx context.Context, callerId uuid.UUID
 	removed, err := s.repo.RemoveParticipant(ctx, participantId, eventId)
 	if err != nil {
 		return false, fmt.Errorf("Service.RemoveParticipant : %w", err)
+	}
+	
+
+	err = s.producer.SendNotification(ctx, callerId.String(), eventId.String(), event.Title, "Вы удалили участника", "remove")
+	if err != nil {
+		s.logger.Error("Не удалось отправить уведомление", "error", err)
+	}
+	err = s.producer.SendNotification(ctx, participantId.String(), event.ID.String(), event.Title, "Вас удалили из ивента", "remove")
+	if err != nil {
+		s.logger.Error("Не удалось отправить уведомление", "error", err)
 	}
 	return removed, nil
 }
@@ -207,7 +247,26 @@ func (s* EventService) CancelEvent(ctx context.Context, callerId uuid.UUID, even
 	if checkEventStatus(event.Status) != nil{
 		return false, fmt.Errorf("Service.CancelEvent : %s", event.Status)
 	}
+	participants, err := s.GetEventParticipants(ctx, eventId)
+	if err != nil {
+		return false, fmt.Errorf("Service.GetEventParticipants : %w", err)
+	}
 
+	notifications := make([]models.NotificationEvent, 0, len(participants))
+	for _, p := range participants {
+		notif := &models.NotificationEvent{
+			UserID: p.UserID.String(),
+			EventID: eventId.String(),
+			EventName: event.Title,
+			Message: "Ивент был отменен",
+			Type: "cancel",
+		}
+		notifications = append(notifications, *notif)
+	}
+	err = s.producer.SendBulkNotifications(ctx, notifications)
+	if err != nil {
+		s.logger.Error("Не удалось отправить уведомление", "error", err)
+	}
 	return s.repo.CancelEvent(ctx, eventId)
 }
 
@@ -227,6 +286,10 @@ func (s* EventService) CreateInviteLink(ctx context.Context, callerId uuid.UUID,
 			return "", fmt.Errorf("Service.CreateInviteLink : %w", err)
 		}
 	}
+	err = s.producer.SendNotification(ctx, event.CreatorID.String(), eventId.String(), event.Title, "Создана ссылка для приглашения", "invite")
+	if err != nil {
+		s.logger.Error("Не удалось отправить уведомление", "error", err)
+	}
 	return s.repo.CreateInviteLink(ctx, eventId, inviteType, expiresAt)
 }
 
@@ -243,8 +306,17 @@ func (s* EventService) UpdateEvent(ctx context.Context, callerId uuid.UUID, even
 	if checkEventStatus(event.Status) != nil{
 		return models.Events{}, fmt.Errorf("Service.UpdateEvent : %s", event.Status)
 	}
-
-	return s.repo.UpdateEvent(ctx, params, eventId)
+	
+	event, err = s.repo.UpdateEvent(ctx, params, eventId)
+	if err != nil {
+		return models.Events{}, fmt.Errorf("Service.UpdateEvent : %w", err)
+	}
+	
+	err = s.producer.SendNotification(ctx, event.CreatorID.String(), eventId.String(), event.Title, "Ивент был обновлен", "update")
+	if err != nil {
+		s.logger.Error("Не удалось отправить уведомление", "error", err)
+	}
+	return event , nil
 }
 
 func (s* EventService) LeaveEvent(ctx context.Context, callerId uuid.UUID, eventId uuid.UUID) (bool, error) {
@@ -255,10 +327,15 @@ func (s* EventService) LeaveEvent(ctx context.Context, callerId uuid.UUID, event
 	if participant.IsOwner {
 		return false, fmt.Errorf("Service.LeaveEvent : owner can't leave")
 	}
+	event, err := s.repo.GetEvent(ctx, eventId)
+	if err != nil {
+		return false, fmt.Errorf("Service.LeaveEvent : %w", err)
+	}
 
 	_, err = s.repo.RemoveParticipant(ctx, callerId, eventId)
 	if err != nil {
 		return false, fmt.Errorf("Service.LeaveEvent : %w", err)
 	}
+	err = s.producer.SendNotification(ctx, event.CreatorID.String(), eventId.String(), event.Title, "Участник покин ивент", "leave")
 	return true, nil
 }

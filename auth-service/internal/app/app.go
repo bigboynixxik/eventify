@@ -68,7 +68,7 @@ func NewApp(ctx context.Context) (*App, error) {
 	svc := service.NewAuthService(repo, []byte(cfg.JWTSecret))
 
 	handler := grpc.NewAuthHandler(svc)
-
+	
 	server := googleGrpc.NewServer(googleGrpc.UnaryInterceptor(grpc.LoggingInterceptor(logs)))
 
 	api.RegisterAuthServiceServer(server, handler)

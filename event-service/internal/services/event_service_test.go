@@ -17,7 +17,7 @@ func ptr[T any](v T) *T { return &v }
 
 func setupEventService() (*services.EventService, *MockEventRepository) {
 	repo := NewMockRepo()
-	svc := services.NewEventService(repo)
+	svc := services.NewEventService(repo, nil, nil)
 	return svc, repo
 }
 
