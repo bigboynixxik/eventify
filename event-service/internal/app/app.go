@@ -5,10 +5,12 @@ import (
 	"eventify-events/internal/api"
 	"eventify-events/internal/migrations"
 	"eventify-events/internal/services"
+	"eventify-events/internal/transport/kafka"
 	v1 "eventify-events/pkg/api/v1"
 	"net"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -67,7 +69,12 @@ func NewApp(ctx context.Context) (*App, error) {
 
 	repo := eventRepo.NewEventRepository(pool)
 
-	eventSvc := services.NewEventService(repo)
+	kafkaProducer := kafka.NewProducer(
+		strings.Split(cfg.KafkaBrokers, ","),
+		cfg.KafkaTopic,
+	)
+
+	eventSvc := services.NewEventService(repo, kafkaProducer, logs)
 	checklistSvc := services.NewChecklistService(repo)
 
 	handler := api.NewEventHandler(eventSvc, checklistSvc, logs)
@@ -90,7 +97,10 @@ func NewApp(ctx context.Context) (*App, error) {
 		server.GracefulStop()
 		return nil
 	})
-
+	cl.Add(func(ctx context.Context) error {
+		slog.Info("closing kafka producer")
+		return kafkaProducer.Close()
+	})
 	return &App{
 		grpcPort:   cfg.GRPCPort,
 		logs:       logs,

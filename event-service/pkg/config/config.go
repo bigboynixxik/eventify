@@ -15,6 +15,8 @@ type Config struct {
 	PGPass    string `env:"POSTGRES_PASSWORD" envDefault:"postgres"`
 	PGDb      string `env:"POSTGRES_DB" envDefault:"auth_db"`
 	PGDSN     string `env:"PG_DSN"`
+	KafkaBrokers string `env:"KAFKA_BROKERS"`
+	KafkaTopic   string `env:"KAFKA_TOPIC"`
 }
 
 func LoadConfig(path string) (*Config, error) {
