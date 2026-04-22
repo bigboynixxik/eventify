@@ -58,10 +58,29 @@ func NewApp(ctx context.Context) (*App, error) {
 		"HTTPPort", cfg.HTTPPort,
 		"Event service addr", cfg.EventServiceAddr,
 		"Auth service addr", cfg.AuthServiceAddr)
+	
+
+	//https://github.com/grpc/grpc-go/blob/master/examples/features/retry/README.md
+	retryPolicy := `{
+		"methodConfig": [{
+			"name": [{"service": "event.EventService"}],
+			"retryPolicy": {
+				"MaxAttempts": 4,
+				"InitialBackoff": "0.1s",
+				"MaxBackoff": "1s",
+				"BackoffMultiplier": 2,
+				"RetryableStatusCodes": ["UNAVAILABLE", "DEADLINE_EXCEEDED", "RESOURCE_EXHAUSTED"]
+			}
+		}]
+	}`
 
 	eventConn, err := googleGrpc.NewClient(cfg.EventServiceAddr,
 		googleGrpc.WithTransportCredentials(insecure.NewCredentials()),
-		googleGrpc.WithUnaryInterceptor(interceptor.LoggingClientInterceptor(logs)))
+		googleGrpc.WithDefaultServiceConfig(retryPolicy),
+		googleGrpc.WithUnaryInterceptor(interceptor.LoggingClientInterceptor(logs)),
+	)
+
+
 	if err != nil {
 		return nil, fmt.Errorf("app.New unable to connect to gRPC server: %w", err)
 	}
@@ -76,9 +95,22 @@ func NewApp(ctx context.Context) (*App, error) {
 	}
 
 	eventClient := api.NewEventServiceClient(eventConn)
-
+	
+	authRetryPolicy := `{
+		"methodConfig": [{
+			"name": [{"service": "event.EventService"}],
+			"retryPolicy": {
+				"MaxAttempts": 4,
+				"InitialBackoff": "0.1s",
+				"MaxBackoff": "1s",
+				"BackoffMultiplier": 2,
+				"RetryableStatusCodes": ["UNAVAILABLE", "DEADLINE_EXCEEDED"]
+			}
+		}]
+	}` // Нет RESOURCE_EXHAUSTED
 	authConn, err := googleGrpc.NewClient(cfg.AuthServiceAddr,
 		googleGrpc.WithTransportCredentials(insecure.NewCredentials()),
+		googleGrpc.WithDefaultServiceConfig(authRetryPolicy),
 		googleGrpc.WithUnaryInterceptor(interceptor.LoggingClientInterceptor(logs)))
 	if err != nil {
 		return nil, fmt.Errorf("app.New unable to connect to gRPC server: %w", err)
