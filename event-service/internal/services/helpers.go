@@ -43,3 +43,12 @@ func checkEventStatus(status models.EventStatus) error {
 	}
 	return nil
 }
+
+func (s *EventService) notify(ctx context.Context, userID, eventID, eventName, message, notifType string) {
+    if s.producer == nil {
+        return
+    }
+    if err := s.producer.SendNotification(ctx, userID, eventID, eventName, message, notifType); err != nil {
+        s.logger.Error("failed to send notification", "error", err)
+    }
+}
