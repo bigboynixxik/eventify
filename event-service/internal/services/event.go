@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"crypto/md5"
+	"encoding/hex"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -95,9 +97,24 @@ func (s *EventService) ListUserEvents(ctx context.Context, userId uuid.UUID) ([]
 
 func (s *EventService) JoinEvent(ctx context.Context, userId uuid.UUID, code string) (bool, error) {
 	event, err := s.repo.GetEventByCode(ctx, code)
-	if err != nil {
-		return false, fmt.Errorf("Service.GetEventByCode : %w", err)
-	}
+    if err != nil {
+        // Не нашли по event_code — пробуем как invite token
+        invite, invErr := s.repo.GetInviteByToken(ctx, code)
+        if invErr != nil {
+            return false, fmt.Errorf("Service.JoinEvent: event or invite not found")
+        }
+        event, err = s.repo.GetEvent(ctx, invite.EventID)
+        if err != nil {
+            return false, fmt.Errorf("Service.JoinEvent: %w", err)
+        }
+        if invite.ExpiresAt != nil && invite.ExpiresAt.Before(time.Now()) {
+            return false, fmt.Errorf("invite expired")
+        }
+        _, err = s.repo.UseInvite(ctx, invite.ID)
+        if err != nil {
+            return false, fmt.Errorf("Service.UseInvite: %w", err)
+        }
+    }
 	participants, err := s.repo.GetEventParticipants(ctx, event.ID)
 	if err != nil {
 		return false, fmt.Errorf("Service.GetEventParticipants : %w", err)
@@ -112,19 +129,7 @@ func (s *EventService) JoinEvent(ctx context.Context, userId uuid.UUID, code str
 	if checkEventStatus(event.Status) != nil {
 		return false, fmt.Errorf("event with code %s is %s", code, event.Status)
 	}
-	if event.IsPrivate {
-		invite, err := s.repo.GetInviteByToken(ctx, code)
-		if err != nil {
-			return false, fmt.Errorf("Service.GetInviteByToken : %w", err)
-		}
-		if invite.ExpiresAt != nil && invite.ExpiresAt.Before(time.Now()) {
-			return false, fmt.Errorf("invite with code %s is expired", code)
-		}
-		_, err = s.repo.UseInvite(ctx, invite.ID)
-		if err != nil {
-			return false, fmt.Errorf("Service.UseInvite : %w", err)
-		}
-	}
+	
 
 	_, joined, err := s.repo.JoinEvent(ctx, userId, event.ID, false)
 	if err != nil {
@@ -134,6 +139,8 @@ func (s *EventService) JoinEvent(ctx context.Context, userId uuid.UUID, code str
 }
 
 func (s *EventService) CreateEvent(ctx context.Context, callerId uuid.UUID, eventParams EventInputParams) (models.Events, error) {
+	hash := md5.Sum([]byte(uuid.New().String()))
+	eventCode := hex.EncodeToString(hash[:])[:10]
 	event := models.Events{
 		ID: uuid.New(),
 		CreatorID: callerId,
@@ -146,6 +153,7 @@ func (s *EventService) CreateEvent(ctx context.Context, callerId uuid.UUID, even
 		LocationCoords: eventParams.LocationCoords,
 		MaxParticipants: eventParams.MaxParticipants,
 		Status: models.StatusDraft,
+		EventCode: eventCode,
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 	}
