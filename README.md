@@ -377,7 +377,7 @@ Authorization: Bearer <token>
 ```
 Ответ:
 ```json
-{ "link": "https://t.me/eventify_project_Bot?start=<unique_token>" }
+{ "link": "https://t.me/eventify_project_Bot?start=<unique_token>" } // Если вы используете своего бота со своим токеном, то необходимо заменить eventify_project_Bot на юзернейм вашего бота
 ```
 
 3. Перейдите по полученной ссылке — откроется Telegram-бот
