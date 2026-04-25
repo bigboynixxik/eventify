@@ -1,0 +1,287 @@
+/* ============================================================
+   EVENTIFY DESIGN SYSTEM — colors_and_type.css
+   ============================================================
+   Import this file in any HTML artifact to get full access
+   to Eventify's design tokens.
+   Fonts loaded via Google Fonts CDN (Plus Jakarta Sans, Inter, JetBrains Mono)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+
+  /* ──────────────────────────────────────────
+     COLOR PALETTE — Brand (Cyan-Blue Ocean)
+     ────────────────────────────────────────── */
+  --color-primary-50:  #F0F9FF;
+  --color-primary-100: #E0F2FE;
+  --color-primary-200: #BAE6FD;
+  --color-primary-300: #7DD3FC;
+  --color-primary-400: #38BDF8;
+  --color-primary-500: #0EA5E9;   /* ← brand primary */
+  --color-primary-600: #0284C7;
+  --color-primary-700: #0369A1;
+  --color-primary-800: #075985;
+  --color-primary-900: #0C4A6E;
+
+  /* Cyan teal — secondary ocean tone */
+  --color-cyan-400:    #22D3EE;
+  --color-cyan-500:    #06B6D4;
+  --color-cyan-600:    #0891B2;
+  --color-cyan-700:    #0E7490;
+
+  /* Accent — coral/orange for CTAs and highlights */
+  --color-accent-400:  #FB923C;
+  --color-accent-500:  #F97316;   /* ← brand accent */
+  --color-accent-600:  #EA6C0A;
+  --color-accent-700:  #C2570A;
+
+  /* ──────────────────────────────────────────
+     COLOR PALETTE — Neutrals (Cool Slate)
+     ────────────────────────────────────────── */
+  --color-neutral-0:   #FFFFFF;
+  --color-neutral-50:  #F8FAFC;
+  --color-neutral-100: #F1F5F9;
+  --color-neutral-200: #E2E8F0;
+  --color-neutral-300: #CBD5E1;
+  --color-neutral-400: #94A3B8;
+  --color-neutral-500: #64748B;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1E293B;
+  --color-neutral-900: #0F172A;
+
+  /* ──────────────────────────────────────────
+     COLOR PALETTE — Semantic
+     ────────────────────────────────────────── */
+  --color-success-50:  #F0FDF4;
+  --color-success-500: #22C55E;
+  --color-success-700: #15803D;
+
+  --color-warning-50:  #FFFBEB;
+  --color-warning-500: #F59E0B;
+  --color-warning-700: #B45309;
+
+  --color-error-50:    #FFF1F2;
+  --color-error-500:   #F43F5E;
+  --color-error-700:   #BE123C;
+
+  --color-info-50:     #EFF6FF;
+  --color-info-500:    #3B82F6;
+  --color-info-700:    #1D4ED8;
+
+  /* ──────────────────────────────────────────
+     SEMANTIC COLOR ROLES
+     ────────────────────────────────────────── */
+
+  /* Backgrounds */
+  --bg-app:            var(--color-primary-50);   /* #F0F9FF */
+  --bg-surface:        var(--color-neutral-0);     /* white cards */
+  --bg-muted:          var(--color-neutral-100);   /* subtle sections */
+  --bg-brand:          var(--color-primary-500);
+  --bg-brand-light:    var(--color-primary-100);
+  --bg-accent:         var(--color-accent-500);
+  --bg-overlay:        rgba(15, 23, 42, 0.6);      /* dark scrim */
+  --bg-frosted:        rgba(240, 249, 255, 0.85);  /* backdrop blur bg */
+
+  /* Foreground / Text */
+  --fg-primary:        var(--color-neutral-900);   /* #0F172A */
+  --fg-secondary:      var(--color-neutral-600);   /* #475569 */
+  --fg-tertiary:       var(--color-neutral-400);   /* #94A3B8 */
+  --fg-inverse:        var(--color-neutral-0);     /* white on dark */
+  --fg-brand:          var(--color-primary-600);
+  --fg-accent:         var(--color-accent-600);
+  --fg-success:        var(--color-success-700);
+  --fg-warning:        var(--color-warning-700);
+  --fg-error:          var(--color-error-700);
+
+  /* Borders */
+  --border-default:    var(--color-neutral-200);   /* #E2E8F0 */
+  --border-focus:      var(--color-primary-500);
+  --border-strong:     var(--color-neutral-300);
+
+  /* Interactive */
+  --interactive-primary:       var(--color-primary-500);
+  --interactive-primary-hover: var(--color-primary-600);
+  --interactive-accent:        var(--color-accent-500);
+  --interactive-accent-hover:  var(--color-accent-600);
+
+  /* ──────────────────────────────────────────
+     TYPOGRAPHY — Font Families
+     ────────────────────────────────────────── */
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  /* ──────────────────────────────────────────
+     TYPOGRAPHY — Scale (rem-based, 16px root)
+     ────────────────────────────────────────── */
+  --text-xs:   0.75rem;    /* 12px */
+  --text-sm:   0.875rem;   /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-md:   1.125rem;   /* 18px */
+  --text-lg:   1.25rem;    /* 20px */
+  --text-xl:   1.5rem;     /* 24px */
+  --text-2xl:  1.875rem;   /* 30px */
+  --text-3xl:  2.25rem;    /* 36px */
+  --text-4xl:  3rem;       /* 48px */
+  --text-5xl:  3.75rem;    /* 60px */
+
+  /* Font weights */
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold: 600;
+  --weight-bold:    700;
+  --weight-extrabold: 800;
+
+  /* Line heights */
+  --leading-tight:   1.2;
+  --leading-snug:    1.35;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.65;
+
+  /* Letter spacing */
+  --tracking-tight:  -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide:   0.04em;
+  --tracking-wider:  0.08em;
+
+  /* ──────────────────────────────────────────
+     SPACING TOKENS (4px base unit)
+     ────────────────────────────────────────── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* ──────────────────────────────────────────
+     BORDER RADIUS
+     ────────────────────────────────────────── */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
+  --radius-xl:   20px;
+  --radius-pill: 999px;
+  --radius-full: 50%;
+
+  /* ──────────────────────────────────────────
+     SHADOWS
+     ────────────────────────────────────────── */
+  --shadow-xs:  0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md:  0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg:  0 8px 24px rgba(0,0,0,0.14), 0 4px 8px rgba(0,0,0,0.08);
+  --shadow-xl:  0 20px 48px rgba(0,0,0,0.18), 0 8px 16px rgba(0,0,0,0.10);
+  --shadow-brand: 0 4px 16px rgba(14,165,233,0.30);
+
+  /* ──────────────────────────────────────────
+     TRANSITIONS
+     ────────────────────────────────────────── */
+  --transition-micro:    150ms ease-out;
+  --transition-standard: 250ms ease-in-out;
+  --transition-page:     400ms ease-in-out;
+
+  /* ──────────────────────────────────────────
+     Z-INDEX SCALE
+     ────────────────────────────────────────── */
+  --z-base:    0;
+  --z-raised:  10;
+  --z-dropdown: 100;
+  --z-sticky:  200;
+  --z-overlay: 300;
+  --z-modal:   400;
+  --z-toast:   500;
+}
+
+/* ──────────────────────────────────────────
+   SEMANTIC TYPE ELEMENTS
+   ────────────────────────────────────────── */
+
+h1, .h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg-primary);
+}
+h2, .h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg-primary);
+}
+h3, .h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  color: var(--fg-primary);
+}
+h4, .h4 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  color: var(--fg-primary);
+}
+h5, .h5 {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-normal);
+  color: var(--fg-primary);
+}
+h6, .h6 {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-normal);
+  color: var(--fg-primary);
+}
+p, .body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-relaxed);
+  color: var(--fg-secondary);
+}
+.body-sm {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--fg-secondary);
+}
+.label {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-normal);
+  color: var(--fg-primary);
+}
+.caption {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  color: var(--fg-tertiary);
+}
+code, .mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  background: var(--color-neutral-100);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--fg-brand);
+}
