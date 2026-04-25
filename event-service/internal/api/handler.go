@@ -114,6 +114,9 @@ func (h* EventHandler) CreateEvent(ctx context.Context, req *v1.CreateEventReque
 	if err != nil {
 		return nil, status.Errorf(codes.Unauthenticated, "invalid user id")
 	}
+	if req.DurationMinutes <= 0 {
+		return nil, status.Errorf(codes.InvalidArgument, "duration must be positive")
+	}
 	duration := pgtype.Interval{
 		Microseconds: int64(req.DurationMinutes * microsecondsPerMinute),
 		Valid: true,
