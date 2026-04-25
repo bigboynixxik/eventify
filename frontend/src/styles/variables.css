@@ -1,0 +1,109 @@
+:root {
+  /* ── Primary purple ── */
+  --c-p50: #F5F3FF;
+  --c-p100: #EDE9FE;
+  --c-p200: #DDD6FE;
+  --c-p300: #C4B5FD;
+  --c-p400: #A78BFA;
+  --c-p500: #8B5CF6;
+  --c-p600: #7C3AED;
+  --c-p700: #6D28D9;
+  --c-p800: #5B21B6;
+  --c-p900: #4C1D95;
+
+  /* ── Teal accent ── */
+  --c-t400: #2DD4BF;
+  --c-t500: #14B8A6;
+  --c-t600: #0D9488;
+
+  /* ── Coral ── */
+  --c-r500: #F43F5E;
+  --c-r600: #E11D48;
+
+  /* ── Neutrals (warm) ── */
+  --c-n0:   #FFFFFF;
+  --c-n50:  #FDFCFB;
+  --c-n100: #F5F5F4;
+  --c-n200: #E7E5E4;
+  --c-n300: #D6D3D1;
+  --c-n400: #A8A29E;
+  --c-n500: #78716C;
+  --c-n600: #57534E;
+  --c-n700: #44403C;
+  --c-n800: #292524;
+  --c-n900: #1C1917;
+
+  /* ── Semantic ── */
+  --c-ok:         #22C55E;
+  --c-ok700:      #15803D;
+  --c-ok-bg:      #F0FDF4;
+  --c-ok-border:  #BBF7D0;
+  --c-err:        #F43F5E;
+  --c-err-text:   #BE123C;
+  --c-err-bg:     #FFF1F2;
+  --c-err-border: #FECDD3;
+  --c-warn:       #F59E0B;
+  --c-warn-text:  #B45309;
+  --c-warn-bg:    #FFFBEB;
+
+  /* ── App surfaces ── */
+  --bg-app:     #FDFCFB;
+  --bg-surface: #FFFFFF;
+  --border:     #EDE9FE;
+  --border-light: #F5F3FF;
+
+  /* ── Typography ── */
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-md:   1.125rem;
+  --text-lg:   1.25rem;
+  --text-xl:   1.5rem;
+  --text-2xl:  1.875rem;
+  --text-3xl:  2.25rem;
+  --text-4xl:  3rem;
+
+  --weight-regular:   400;
+  --weight-medium:    500;
+  --weight-semibold:  600;
+  --weight-bold:      700;
+  --weight-extrabold: 800;
+
+  --leading-tight:   1.2;
+  --leading-snug:    1.35;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.65;
+
+  /* ── Spacing (4px base) ── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ── Border radius ── */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
+  --radius-xl:   20px;
+  --radius-pill: 999px;
+
+  /* ── Shadows ── */
+  --shadow-xs:    0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm:    0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md:    0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg:    0 8px 24px rgba(0,0,0,0.14), 0 4px 8px rgba(0,0,0,0.08);
+  --shadow-brand: 0 4px 16px rgba(139,92,246,0.30);
+
+  /* ── Transitions ── */
+  --transition-micro:    150ms ease-out;
+  --transition-standard: 250ms ease-in-out;
+}

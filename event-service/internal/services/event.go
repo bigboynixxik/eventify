@@ -172,6 +172,7 @@ func (s *EventService) CreateEvent(ctx context.Context, callerId uuid.UUID, even
 		UpdatedAt: time.Now(),
 	}
 
+	
 	err := s.repo.CreateEvent(ctx, event)
 	if err != nil {
 		return models.Events{}, fmt.Errorf("Service.CreateEvent : %w", err)
