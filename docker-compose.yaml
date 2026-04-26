@@ -105,6 +105,11 @@ services:
     image: redis:7-alpine
     container_name: eventify_redis
 
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+
 volumes:
   auth_pg_data:
   event_pg_data:
